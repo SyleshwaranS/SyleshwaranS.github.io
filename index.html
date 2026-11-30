@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-x:hidden}
 
 :root{
   --bg:#eef2ff;
@@ -427,6 +427,7 @@ h2{
 #projects{background:transparent;}
 
 /* ---- Projects: 3D cyclic carousel ---- */
+#projects{overflow-x:clip;}
 .proj-carousel{position:relative;}
 .proj-stage{
   position:relative;
