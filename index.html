@@ -426,33 +426,105 @@ h2{
 /* PROJECTS */
 #projects{background:transparent;}
 
-.projects-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:1.8rem;
+/* ---- Projects: 3D cyclic carousel ---- */
+.proj-carousel{position:relative;}
+.proj-stage{
+  position:relative;
+  perspective:1800px;
+  perspective-origin:50% 40%;
+  height:560px;               /* set precisely by JS */
+  margin:0 auto;
+  outline:none;
+  touch-action:pan-y;
+  overflow:visible;
 }
-.proj-card{
-  padding:2rem 2.2rem;
-  transition:transform 0.25s,box-shadow 0.25s;
-  position:relative;overflow:hidden;
+.proj-stage:focus-visible{outline:2px solid var(--accent);outline-offset:8px;border-radius:var(--radius);}
+.proj-stage .proj-card{
+  --shift:52%;
+  position:absolute;
+  left:50%;top:50%;
+  width:min(780px,84vw);
+  padding:2.2rem 2.4rem;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transition:transform .75s cubic-bezier(.22,.8,.24,1),opacity .6s ease,filter .6s ease,box-shadow .6s ease;
+  will-change:transform,opacity;
+  cursor:default;
 }
-.proj-card::before{
-  content:'';
-  position:absolute;top:0;left:0;right:0;
-  height:3px;
+.proj-stage .proj-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
   background:linear-gradient(90deg,var(--accent),#a78bfa);
-  opacity:0;
-  transition:opacity 0.25s;
+  opacity:0;transition:opacity .5s;
 }
-.proj-card:hover{transform:translateY(-4px);box-shadow:0 20px 50px rgba(124,58,237,0.14);}
-.proj-card:hover::before{opacity:1;}
+.proj-stage .proj-card[data-pos="0"]::before{opacity:1;}
 
-.proj-card.featured{
-  grid-column:1/-1;
+.proj-stage .proj-card[data-pos="0"]{
+  transform:translate(-50%,-50%) translateZ(0) scale(1);
+  opacity:1;z-index:5;
+  box-shadow:0 30px 70px rgba(124,58,237,0.20),0 1.5px 0 rgba(255,255,255,.7) inset;
+}
+.proj-stage .proj-card[data-pos="-1"]{
+  transform:translate(-50%,-50%) translateX(calc(var(--shift) * -1)) translateZ(-260px) rotateY(22deg) scale(.84);
+  opacity:.42;z-index:3;filter:saturate(.8);cursor:pointer;
+}
+.proj-stage .proj-card[data-pos="1"]{
+  transform:translate(-50%,-50%) translateX(var(--shift)) translateZ(-260px) rotateY(-22deg) scale(.84);
+  opacity:.42;z-index:3;filter:saturate(.8);cursor:pointer;
+}
+.proj-stage .proj-card[data-pos="-2"]{
+  transform:translate(-50%,-50%) translateX(calc(var(--shift) * -1.7)) translateZ(-520px) rotateY(34deg) scale(.72);
+  opacity:0;z-index:1;pointer-events:none;
+}
+.proj-stage .proj-card[data-pos="2"]{
+  transform:translate(-50%,-50%) translateX(calc(var(--shift) * 1.7)) translateZ(-520px) rotateY(-34deg) scale(.72);
+  opacity:0;z-index:1;pointer-events:none;
+}
+.proj-stage .proj-card[data-pos="hidden"]{
+  transform:translate(-50%,-50%) translateZ(-700px) scale(.6);
+  opacity:0;z-index:0;pointer-events:none;
+}
+.proj-stage .proj-card[data-pos="-1"]:hover,
+.proj-stage .proj-card[data-pos="1"]:hover{opacity:.62;}
+
+.proj-stage .proj-card.featured{
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:2rem;
   align-items:start;
+}
+
+.proj-controls{
+  display:flex;align-items:center;justify-content:center;
+  gap:1.4rem;
+  margin-top:2rem;
+}
+.proj-btn{
+  width:46px;height:46px;border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--glass2);
+  border:1px solid var(--glass-border);
+  box-shadow:0 6px 20px var(--glass-shadow);
+  color:var(--accent);font-size:18px;line-height:1;
+  cursor:pointer;
+  transition:transform .2s,background .2s,color .2s;
+}
+.proj-btn:hover{background:var(--accent);color:#fff;transform:scale(1.06);}
+.proj-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+.proj-dots{display:flex;align-items:center;gap:8px;}
+.proj-dot{
+  width:8px;height:8px;border-radius:999px;border:0;padding:0;
+  background:rgba(124,58,237,0.22);
+  cursor:pointer;
+  transition:width .35s,background .35s;
+}
+.proj-dot.active{width:28px;background:var(--accent);}
+.proj-dot:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+.proj-count{
+  font-family:var(--heading);font-size:12px;font-weight:600;
+  color:var(--text3);min-width:52px;text-align:center;letter-spacing:.06em;
+}
+@media (prefers-reduced-motion:reduce){
+  .proj-stage .proj-card{transition:opacity .2s;}
 }
 
 .proj-num{
@@ -792,13 +864,11 @@ footer{
   .skill-card{padding:1.2rem 1.4rem;}
 
   /* PROJECTS */
-  .projects-grid{grid-template-columns:1fr;}
-  .proj-card{padding:1.5rem;}
-  .proj-card.featured{
-    grid-column:1;
-    grid-template-columns:1fr;
-    gap:1.5rem;
-  }
+  .proj-stage .proj-card{--shift:50%;padding:1.5rem;width:82vw;}
+  .proj-stage .proj-card[data-pos="-1"]{transform:translate(-50%,-50%) translateX(calc(var(--shift) * -1)) translateZ(-200px) rotateY(18deg) scale(.82);}
+  .proj-stage .proj-card[data-pos="1"]{transform:translate(-50%,-50%) translateX(var(--shift)) translateZ(-200px) rotateY(-18deg) scale(.82);}
+  .proj-stage .proj-card.featured{grid-template-columns:1fr;gap:1.5rem;}
+  .proj-controls{margin-top:1.4rem;gap:1rem;}
 
   /* EXPERIENCE */
   .timeline{padding-left:1.8rem;}
@@ -983,9 +1053,10 @@ footer{
 <section id="projects">
   <div class="section-chip">Projects</div>
   <h2>What I've Built</h2>
-  <div class="projects-grid">
+  <div class="proj-carousel">
+  <div class="proj-stage" id="projStage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Projects">
 
-    <div class="glass proj-card featured fade-up">
+    <div class="glass proj-card featured">
       <div>
         <div class="proj-num">01 <span class="proj-featured-badge">FEATURED</span></div>
         <div class="proj-title">CropSentinel</div>
@@ -1010,7 +1081,7 @@ footer{
       </div>
     </div>
 
-    <div class="glass proj-card fade-up">
+    <div class="glass proj-card">
       <div class="proj-num">02</div>
       <div class="proj-title">Inventory Management System</div>
       <div class="proj-type">Java · JDBC · MySQL · Mini Project</div>
@@ -1024,7 +1095,7 @@ footer{
       </div>
     </div>
 
-    <div class="glass proj-card fade-up">
+    <div class="glass proj-card">
       <div class="proj-num">03</div>
       <div class="proj-title">Spring Boot Database Handler</div>
       <div class="proj-type">Spring Boot · REST APIs · Mini Project</div>
@@ -1038,7 +1109,7 @@ footer{
       </div>
     </div>
 
-    <div class="glass proj-card fade-up">
+    <div class="glass proj-card">
       <div class="proj-num">04</div>
       <div class="proj-title">Zoho IoT Sensor Dashboard</div>
       <div class="proj-type">Zoho IoT · Deluge · Professional</div>
@@ -1049,7 +1120,7 @@ footer{
       </div>
     </div>
 
-    <div class="glass proj-card fade-up">
+    <div class="glass proj-card">
       <div class="proj-num">05</div>
       <div class="proj-title">Zoho Creator Business App</div>
       <div class="proj-type">Zoho Creator + Zoho Books · Professional</div>
@@ -1061,6 +1132,13 @@ footer{
     </div>
 
   </div>
+  <div class="proj-controls">
+    <button class="proj-btn" id="projPrev" aria-label="Previous project">&#8592;</button>
+    <div class="proj-dots" id="projDots" role="tablist" aria-label="Choose project"></div>
+    <span class="proj-count" id="projCount">01 / 05</span>
+    <button class="proj-btn" id="projNext" aria-label="Next project">&#8594;</button>
+  </div>
+</div>
 </section>
 
 <!-- EXPERIENCE -->
@@ -1226,12 +1304,109 @@ document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
 
 /* Stagger grid children */
 document.querySelectorAll(
-  '.skills-grid .skill-card, .projects-grid .proj-card, .certs-grid .cert-card, .highlights-grid .hl-card'
+  '.skills-grid .skill-card, .certs-grid .cert-card, .highlights-grid .hl-card'
 ).forEach((el,i) => {
   el.style.transitionDelay = i*0.07 + 's';
   el.classList.add('fade-up');
   obs.observe(el);
 });
+
+
+/* Projects: cyclic 3D carousel */
+(function(){
+  const stage = document.getElementById('projStage');
+  if(!stage) return;
+  const cards = Array.from(stage.querySelectorAll('.proj-card'));
+  const n = cards.length;
+  const dotsWrap = document.getElementById('projDots');
+  const countEl = document.getElementById('projCount');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = 0, timer = null, paused = false, inView = true;
+
+  const dots = cards.map((c,i) => {
+    const b = document.createElement('button');
+    b.className = 'proj-dot';
+    b.setAttribute('role','tab');
+    b.setAttribute('aria-label','Project ' + (i+1));
+    b.addEventListener('click', () => { go(i); restart(); });
+    dotsWrap.appendChild(b);
+    return b;
+  });
+
+  function offset(i){
+    let d = ((i - cur) % n + n) % n;
+    if(d > n/2) d -= n;
+    return d;
+  }
+  function render(){
+    cards.forEach((c,i) => {
+      const d = offset(i);
+      c.dataset.pos = Math.abs(d) > 2 ? 'hidden' : String(d);
+      const active = d === 0;
+      c.setAttribute('aria-hidden', active ? 'false' : 'true');
+      if('inert' in c) c.inert = !active;
+    });
+    dots.forEach((b,i) => {
+      b.classList.toggle('active', i === cur);
+      b.setAttribute('aria-selected', i === cur ? 'true' : 'false');
+    });
+    countEl.textContent = String(cur+1).padStart(2,'0') + ' / ' + String(n).padStart(2,'0');
+  }
+  function go(i){ cur = ((i % n) + n) % n; render(); }
+  function next(){ go(cur + 1); }
+  function prev(){ go(cur - 1); }
+  function restart(){ stop(); start(); }
+  function start(){
+    if(reduceMotion) return;
+    timer = setInterval(() => { if(!paused && inView) next(); }, 6000);
+  }
+  function stop(){ clearInterval(timer); timer = null; }
+
+  function sizeStage(){
+    const tallest = Math.max.apply(null, cards.map(c => c.offsetHeight));
+    stage.style.height = (tallest + 60) + 'px';
+  }
+
+  document.getElementById('projPrev').addEventListener('click', () => { prev(); restart(); });
+  document.getElementById('projNext').addEventListener('click', () => { next(); restart(); });
+
+  // click a faded side card to bring it forward
+  cards.forEach((c,i) => c.addEventListener('click', e => {
+    const d = offset(i);
+    if(d !== 0){ e.preventDefault(); go(i); restart(); }
+  }));
+
+  stage.addEventListener('keydown', e => {
+    if(e.key === 'ArrowRight'){ next(); restart(); }
+    if(e.key === 'ArrowLeft'){ prev(); restart(); }
+  });
+
+  // swipe / drag
+  let sx = null;
+  stage.addEventListener('pointerdown', e => { sx = e.clientX; });
+  stage.addEventListener('pointerup', e => {
+    if(sx === null) return;
+    const dx = e.clientX - sx; sx = null;
+    if(Math.abs(dx) > 50){ dx < 0 ? next() : prev(); restart(); }
+  });
+  stage.addEventListener('pointercancel', () => { sx = null; });
+
+  // pause on hover / focus, and when off-screen
+  const pauseOn = () => paused = true, pauseOff = () => paused = false;
+  stage.addEventListener('mouseenter', pauseOn);
+  stage.addEventListener('mouseleave', pauseOff);
+  stage.addEventListener('focusin', pauseOn);
+  stage.addEventListener('focusout', pauseOff);
+  new IntersectionObserver(es => { inView = es[0].isIntersecting; }, {threshold:0.3}).observe(stage);
+
+  window.addEventListener('resize', sizeStage);
+  window.addEventListener('load', sizeStage);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(sizeStage);
+
+  render();
+  sizeStage();
+  start();
+})();
 
 /* Nav active on scroll */
 const sections = document.querySelectorAll('section[id]');
